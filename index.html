@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React: Tabs and Subtabs</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f7fa; color: #202938; font-family: system-ui, sans-serif; }
+main { max-width: 1000px; margin: 56px auto; padding: 0 24px; }
+h1 { font-size: 28px; margin: 0 0 22px; }
+.layout { background: white; display: flex; min-height: 420px; border: 1px solid #dbe2ea; border-radius: 12px; overflow: hidden; }
+.tabs { width: 300px; flex-shrink: 0; padding: 16px; background: #f9fafb; border-right: 1px solid #dbe2ea; }
+.tree, .sub-tabs { padding: 0; margin: 0; list-style: none; }
+.tree > li + li { margin-top: 6px; }
+.tab, .sub-tab { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.tab { font-weight: 650; }
+.tab:hover, .sub-tab:hover { background: #e9eef5; }
+.tab.active { background: #2454b6; color: white; }
+.sub-tabs { margin: 6px 0 10px 18px; border-left: 1px solid #dbe2ea; padding-left: 8px; }
+.sub-tab { font-size: 14px; }
+.sub-tab.active { background: #dce8ff; color: #173c91; font-weight: 650; }
+button:focus-visible { outline: 3px solid #5a84dd; outline-offset: 2px; }
+.content { flex: 1; min-width: 0; padding: 32px; }
+.content h2 { margin: 0 0 16px; font-size: 24px; }
+.content p { color: #4b5563; line-height: 1.7; }
+@media(max-width: 650px) { main { margin: 24px auto; padding: 0 14px; } .layout { flex-direction: column; } .tabs { width: 100%; border-right: 0; border-bottom: 1px solid #dbe2ea; } .content { padding: 24px; min-height: 220px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>React: Tabs and Subtabs</h1>
+<div id="root"></div>
+<noscript>Enable JavaScript to use the tabs.</noscript>
+</main>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, createElement: h } = React;
+
+const tabs = [
+  {
+    name: 'introduction',
+    subTabs: [
+      { name: 'what is react.js' },
+      { name: 'getting started' }
+    ]
+  },
+  {
+    name: 'the instance',
+    subTabs: [
+      { name: 'creating a instance' },
+      { name: 'data and methods' },
+      { name: 'instance lifecycle hooks' }
+    ]
+  },
+  {
+    name: 'list rendering',
+    subTabs: [
+      { name: 'mapping an array to elements' }
+    ]
+  }
+];
+
+function App() {
+  const [activeTab, setActiveTab] = useState(0);
+  const [activeSubTab, setActiveSubTab] = useState(0);
+
+  function selectTab(index) {
+    if (index !== activeTab) {
+      setActiveTab(index);
+      setActiveSubTab(0);
+    }
+  }
+
+  const tab = tabs[activeTab];
+  const subTab = tab.subTabs[activeSubTab];
+
+  return h('div', { className: 'layout' },
+    h('nav', { className: 'tabs', 'aria-label': 'Topics' },
+      h('ul', { className: 'tree' },
+        tabs.map((item, index) => {
+          const isActive = activeTab === index;
+          return h('li', { key: item.name },
+            h('button', {
+              type: 'button',
+              className: 'tab' + (isActive ? ' active' : ''),
+              'aria-expanded': isActive,
+              onClick: () => selectTab(index)
+            }, (isActive ? '▾ ' : '▸ ') + item.name),
+            isActive && h('ul', { className: 'sub-tabs' },
+              item.subTabs.map((sub, subIndex) =>
+                h('li', { key: sub.name },
+                  h('button', {
+                    type: 'button',
+                    className: 'sub-tab' + (activeSubTab === subIndex ? ' active' : ''),
+                    'aria-current': activeSubTab === subIndex ? 'true' : undefined,
+                    onClick: () => setActiveSubTab(subIndex)
+                  }, sub.name)
+                )
+              )
+            )
+          );
+        })
+      )
+    ),
+    h('section', { className: 'content', 'aria-live': 'polite', 'aria-labelledby': 'topic-title' },
+      h('h2', { id: 'topic-title' }, subTab.name),
+      h('p', null, 'This is dummy content for ' + subTab.name + ' in the ' + tab.name + ' section.')
+    )
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
